@@ -1,0 +1,163 @@
+{
+  "name": "GHL New Lead → Google Sheets + Slack Alert",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ghl-new-lead",
+        "options": {}
+      },
+      "id": "2bebfeef-6ca3-4bde-ad81-7193181435c4",
+      "name": "GHL Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "a3ee2ca2-2c9f-43fa-b914-19d11484ae3b"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d2375e40-eed4-4144-8066-9fb69a6c878c",
+              "name": "date",
+              "type": "string",
+              "value": "={{ $now.toFormat('yyyy-LL-dd HH:mm') }}"
+            },
+            {
+              "id": "7e501042-1451-48dc-bed6-f634e382a0b7",
+              "name": "name",
+              "type": "string",
+              "value": "={{ $json.body.full_name || [$json.body.first_name, $json.body.last_name].filter(Boolean).join(' ') }}"
+            },
+            {
+              "id": "8fed4a66-13cd-4bea-9404-f7609bed3f57",
+              "name": "email",
+              "type": "string",
+              "value": "={{ $json.body.email || '' }}"
+            },
+            {
+              "id": "a1ada81f-707e-49a6-93fb-427a0c5c07f0",
+              "name": "phone",
+              "type": "string",
+              "value": "={{ $json.body.phone || '' }}"
+            },
+            {
+              "id": "06d22eda-00d0-46f3-bc56-cd0d73e21e15",
+              "name": "source",
+              "type": "string",
+              "value": "={{ $json.body.contact_source || $json.body.source || '' }}"
+            },
+            {
+              "id": "d9417424-c6f0-43c7-b0e9-d7284d1a4c73",
+              "name": "tags",
+              "type": "string",
+              "value": "={{ Array.isArray($json.body.tags) ? $json.body.tags.join(', ') : ($json.body.tags || '') }}"
+            },
+            {
+              "id": "39377704-44ba-41f8-b3c1-e66619a32807",
+              "name": "contact_id",
+              "type": "string",
+              "value": "={{ $json.body.contact_id || '' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7b8ad758-43c1-490d-a4ff-13a1c6a6aaf4",
+      "name": "Clean Up Lead",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "ae570e1c-940b-48ff-8459-33606ea5da79",
+      "name": "Add Row to Google Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        480,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#leads"
+        },
+        "text": "=:bell: New lead: *{{ $('Clean Up Lead').item.json.name }}*\nEmail: {{ $('Clean Up Lead').item.json.email }}\nPhone: {{ $('Clean Up Lead').item.json.phone }}\nSource: {{ $('Clean Up Lead').item.json.source }}",
+        "otherOptions": {}
+      },
+      "id": "62597d1b-ca0b-4d8f-b68b-06258621bfe0",
+      "name": "Slack Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "GHL Webhook": {
+      "main": [
+        [
+          {
+            "node": "Clean Up Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean Up Lead": {
+      "main": [
+        [
+          {
+            "node": "Add Row to Google Sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Slack Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
