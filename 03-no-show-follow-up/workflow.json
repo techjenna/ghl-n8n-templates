@@ -1,0 +1,336 @@
+{
+  "name": "GHL No-Show → Sheet + Telegram + Next-Day Reminder",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ghl-no-show",
+        "options": {}
+      },
+      "id": "2369d92b-cdda-49e0-95b4-c4b64d564bc5",
+      "name": "GHL Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "ea5604e4-bd51-4fab-b2ab-ceb457fed3c2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7fe52e53-be15-4abc-b42a-1f51dbe1ec62",
+              "name": "logged_at",
+              "type": "string",
+              "value": "={{ $now.toFormat('yyyy-LL-dd HH:mm') }}"
+            },
+            {
+              "id": "0d029233-37d2-41f2-af8e-7bdf4ed80033",
+              "name": "name",
+              "type": "string",
+              "value": "={{ $json.body.customData?.['name'] || $json.body.full_name || [$json.body.first_name, $json.body.last_name].filter(Boolean).join(' ') || '' }}"
+            },
+            {
+              "id": "16afb7c4-a174-4008-9718-d6dff1cbd523",
+              "name": "email",
+              "type": "string",
+              "value": "={{ $json.body.customData?.['email'] || $json.body['email'] || '' }}"
+            },
+            {
+              "id": "4b7bc890-0488-4a70-875f-380f2f34ba4f",
+              "name": "phone",
+              "type": "string",
+              "value": "={{ $json.body.customData?.['phone'] || $json.body['phone'] || '' }}"
+            },
+            {
+              "id": "42be3e6e-1f62-4b05-b20b-80e97815a62d",
+              "name": "calendar",
+              "type": "string",
+              "value": "={{ $json.body.customData?.['calendar'] || $json.body['calendar'] || '' }}"
+            },
+            {
+              "id": "4740e09f-e022-47e5-a581-df4b05d8d79f",
+              "name": "missed_time",
+              "type": "string",
+              "value": "={{ $json.body.customData?.['start_time'] || $json.body.customData?.['missed_time'] || $json.body['start_time'] || $json.body['missed_time'] || '' }}"
+            },
+            {
+              "id": "7a2ebad5-d0d6-41c2-a7a7-42a02e39fdaa",
+              "name": "rebook_link",
+              "type": "string",
+              "value": "={{ $json.body.customData?.['rebook_link'] || $json.body['rebook_link'] || '' }}"
+            },
+            {
+              "id": "5fb89f04-1948-4f83-898b-0956c896d510",
+              "name": "project",
+              "type": "string",
+              "value": "={{ $json.body.customData?.['project'] || $json.body['project'] || '' }}"
+            },
+            {
+              "id": "63db8b1d-6728-4698-b406-1b24c31906c3",
+              "name": "contact_id",
+              "type": "string",
+              "value": "={{ $json.body.customData?.['contact_id'] || $json.body['contact_id'] || '' }}"
+            },
+            {
+              "id": "872a7b19-6f61-48f8-972e-60c60523dd72",
+              "name": "followed_up",
+              "type": "string",
+              "value": "=no"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "422d6f2d-491f-4224-a2ab-f2a478a5a8bc",
+      "name": "Clean Up",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "No-shows"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "logged_at": "={{ $('Clean Up').item.json['logged_at'] }}",
+            "name": "={{ $('Clean Up').item.json['name'] }}",
+            "email": "={{ $('Clean Up').item.json['email'] }}",
+            "phone": "={{ $('Clean Up').item.json['phone'] }}",
+            "calendar": "={{ $('Clean Up').item.json['calendar'] }}",
+            "missed_time": "={{ $('Clean Up').item.json['missed_time'] }}",
+            "rebook_link": "={{ $('Clean Up').item.json['rebook_link'] }}",
+            "project": "={{ $('Clean Up').item.json['project'] }}",
+            "contact_id": "={{ $('Clean Up').item.json['contact_id'] }}",
+            "followed_up": "={{ $('Clean Up').item.json['followed_up'] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "logged_at",
+              "displayName": "logged_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "calendar",
+              "displayName": "calendar",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "missed_time",
+              "displayName": "missed_time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "rebook_link",
+              "displayName": "rebook_link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "project",
+              "displayName": "project",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "contact_id",
+              "displayName": "contact_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "followed_up",
+              "displayName": "followed_up",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "dd68acc8-3d23-4245-9f1e-a93b77800b9e",
+      "name": "Add Row to Google Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        480,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "",
+        "text": "=⚠️ No-show: {{ $('Clean Up').item.json.name }}\nMissed: {{ $('Clean Up').item.json.missed_time }} ({{ $('Clean Up').item.json.calendar }})\nEmail: {{ $('Clean Up').item.json.email }}\nRebook link: {{ $('Clean Up').item.json.rebook_link }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "2860ebf3-ae5e-4c30-8c5c-0cf00eef9c64",
+      "name": "Telegram Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        480,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 1,
+        "unit": "days"
+      },
+      "id": "cd28644f-748d-46e9-9768-047eb4ef36c8",
+      "name": "Wait 1 Day",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        100
+      ],
+      "webhookId": "f63128fd-957c-45e6-9afc-4e5aaa66bc44"
+    },
+    {
+      "parameters": {
+        "chatId": "",
+        "text": "=⏰ Follow-up reminder: did you reach {{ $('Clean Up').item.json.name }} about the missed call?\nEmail: {{ $('Clean Up').item.json.email }}\nRebook link: {{ $('Clean Up').item.json.rebook_link }}\nMark followed_up = yes in the No-shows sheet when done.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "9b73d7a1-a401-4d69-87f5-71270723949f",
+      "name": "Telegram Reminder",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        960,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "GHL Webhook": {
+      "main": [
+        [
+          {
+            "node": "Clean Up",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean Up": {
+      "main": [
+        [
+          {
+            "node": "Add Row to Google Sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Telegram Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Alert": {
+      "main": [
+        [
+          {
+            "node": "Wait 1 Day",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 1 Day": {
+      "main": [
+        [
+          {
+            "node": "Telegram Reminder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
