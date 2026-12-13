@@ -1,0 +1,328 @@
+{
+  "name": "GHL Form Submitted → AI Summary → Google Sheets + Telegram",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ghl-form-summary",
+        "options": {}
+      },
+      "id": "c361024c-0784-47ad-b17d-5ab392cd0600",
+      "name": "GHL Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "5f3be41b-f5fe-40ec-af0d-c9fe3cb0d4b4"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "91720094-360b-4521-970c-6979b380c01c",
+              "name": "date",
+              "type": "string",
+              "value": "={{ $now.toFormat('yyyy-LL-dd HH:mm') }}"
+            },
+            {
+              "id": "d8b2ba6c-e505-40d9-9bb6-4dcea9b52762",
+              "name": "name",
+              "type": "string",
+              "value": "={{ $json.body.customData?.['name'] || $json.body.full_name || [$json.body.first_name, $json.body.last_name].filter(Boolean).join(' ') || '' }}"
+            },
+            {
+              "id": "8b9b5069-d853-4169-a0b5-6396beaf055e",
+              "name": "email",
+              "type": "string",
+              "value": "={{ $json.body.customData?.['email'] || $json.body['email'] || '' }}"
+            },
+            {
+              "id": "2e7bdea2-b7ad-42a0-b90b-e2f82a32629a",
+              "name": "phone",
+              "type": "string",
+              "value": "={{ $json.body.customData?.['phone'] || $json.body['phone'] || '' }}"
+            },
+            {
+              "id": "2560b275-e4a5-4bc0-98fa-e1def5f341d0",
+              "name": "form",
+              "type": "string",
+              "value": "={{ $json.body.customData?.['form_name'] || $json.body.customData?.['form'] || $json.body['form_name'] || $json.body['form'] || '' }}"
+            },
+            {
+              "id": "3fe3894a-3d0e-4226-bfe3-655bfb751420",
+              "name": "answers",
+              "type": "string",
+              "value": "={{ $json.body.customData?.['answers'] || JSON.stringify($json.body, null, 1) }}"
+            },
+            {
+              "id": "285a54a1-bbb3-4608-9125-df6dee4cea47",
+              "name": "contact_id",
+              "type": "string",
+              "value": "={{ $json.body.customData?.['contact_id'] || $json.body['contact_id'] || '' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "83570134-ee43-4d27-ba20-e7a54513fc34",
+      "name": "Clean Up",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You summarise form submissions for a small business owner. Reply in exactly this format and nothing else:\nSUMMARY: <2 short sentences: who they are and what they want>\nPRIORITY: <High, Medium or Low, based on how ready they are to buy>"
+            },
+            {
+              "content": "=Name: {{ $json.name }}\nForm: {{ $json.form }}\nAnswers:\n{{ $json.answers }}"
+            }
+          ]
+        },
+        "options": {
+          "maxTokens": 200,
+          "temperature": 0.3
+        }
+      },
+      "id": "fa819b48-d359-4b64-be7e-3c9797a78122",
+      "name": "AI Summary",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "08a1c243-165a-4f4e-b172-314508b119fe",
+              "name": "summary",
+              "type": "string",
+              "value": "={{ ($json.message?.content || '').match(/SUMMARY:\\s*([\\s\\S]*?)(?:\\nPRIORITY:|$)/)?.[1]?.trim() || $json.message?.content || '' }}"
+            },
+            {
+              "id": "e4211ea5-6266-4cc3-9ddc-23c4c32a44bc",
+              "name": "priority",
+              "type": "string",
+              "value": "={{ ($json.message?.content || '').match(/PRIORITY:\\s*(\\w+)/)?.[1] || '' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ddbe2302-f7b9-4943-acf2-6236bd43195e",
+      "name": "Split Summary",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Form Summaries"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "date": "={{ $('Clean Up').item.json['date'] }}",
+            "name": "={{ $('Clean Up').item.json['name'] }}",
+            "email": "={{ $('Clean Up').item.json['email'] }}",
+            "phone": "={{ $('Clean Up').item.json['phone'] }}",
+            "form": "={{ $('Clean Up').item.json['form'] }}",
+            "summary": "={{ $('Split Summary').item.json['summary'] }}",
+            "priority": "={{ $('Split Summary').item.json['priority'] }}",
+            "contact_id": "={{ $('Clean Up').item.json['contact_id'] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "form",
+              "displayName": "form",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "summary",
+              "displayName": "summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "priority",
+              "displayName": "priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "contact_id",
+              "displayName": "contact_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "caa10967-7c6a-4805-8079-06335b86d89f",
+      "name": "Add Row to Google Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        960,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "",
+        "text": "=📝 New form: {{ $('Clean Up').item.json.form }}\nFrom: {{ $('Clean Up').item.json.name }} ({{ $('Clean Up').item.json.email }})\nPriority: {{ $('Split Summary').item.json.priority }}\n\n{{ $('Split Summary').item.json.summary }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "feedef89-b735-4000-aaf8-2b6e07159f3d",
+      "name": "Telegram Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        960,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "GHL Webhook": {
+      "main": [
+        [
+          {
+            "node": "Clean Up",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean Up": {
+      "main": [
+        [
+          {
+            "node": "AI Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Summary": {
+      "main": [
+        [
+          {
+            "node": "Split Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Summary": {
+      "main": [
+        [
+          {
+            "node": "Add Row to Google Sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Telegram Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
