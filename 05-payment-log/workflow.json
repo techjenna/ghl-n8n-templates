@@ -1,0 +1,282 @@
+{
+  "name": "GHL Payment Received → Google Sheets + Telegram Alert",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ghl-payment",
+        "options": {}
+      },
+      "id": "306eafdf-d038-483b-b8bd-886899bdd508",
+      "name": "GHL Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "bcd5fb07-f596-42d9-9d0d-cbcad0f67325"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3d0ff63c-d972-432f-90fa-55d8b7b721bd",
+              "name": "date",
+              "type": "string",
+              "value": "={{ $now.toFormat('yyyy-LL-dd HH:mm') }}"
+            },
+            {
+              "id": "04626e56-1239-4d8e-960a-cf6edb2cbdd7",
+              "name": "name",
+              "type": "string",
+              "value": "={{ $json.body.customData?.['name'] || $json.body.full_name || [$json.body.first_name, $json.body.last_name].filter(Boolean).join(' ') || '' }}"
+            },
+            {
+              "id": "69d10b31-a067-46ae-b45a-9a7de579ddcb",
+              "name": "email",
+              "type": "string",
+              "value": "={{ $json.body.customData?.['email'] || $json.body['email'] || '' }}"
+            },
+            {
+              "id": "82c95ed4-0a8c-4a83-a1ca-03044917db43",
+              "name": "product",
+              "type": "string",
+              "value": "={{ $json.body.customData?.['product'] || $json.body['product'] || '' }}"
+            },
+            {
+              "id": "3941c50a-d7ca-4ade-aa45-b0b6bb47a712",
+              "name": "amount",
+              "type": "string",
+              "value": "={{ $json.body.customData?.['amount'] || $json.body['amount'] || '' }}"
+            },
+            {
+              "id": "49d49920-526d-4a79-897d-abc282e3ae2d",
+              "name": "currency",
+              "type": "string",
+              "value": "={{ $json.body.customData?.['currency'] || $json.body['currency'] || '' }}"
+            },
+            {
+              "id": "59ecf948-fd92-4213-bb20-7643c9446e31",
+              "name": "payment_status",
+              "type": "string",
+              "value": "={{ $json.body.customData?.['payment_status'] || $json.body.customData?.['status'] || $json.body['payment_status'] || $json.body['status'] || '' }}"
+            },
+            {
+              "id": "522268e5-df57-4e57-8bd1-671e7e119f42",
+              "name": "transaction_id",
+              "type": "string",
+              "value": "={{ $json.body.customData?.['transaction_id'] || $json.body['transaction_id'] || '' }}"
+            },
+            {
+              "id": "f4988f25-827d-4b24-bd3e-0a14ee7c210e",
+              "name": "project",
+              "type": "string",
+              "value": "={{ $json.body.customData?.['project'] || $json.body['project'] || '' }}"
+            },
+            {
+              "id": "5cca62e6-398c-4b46-a393-f538bbf50d83",
+              "name": "contact_id",
+              "type": "string",
+              "value": "={{ $json.body.customData?.['contact_id'] || $json.body['contact_id'] || '' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "dab26ec2-76ea-4ffd-89ba-8f4a47d77fa9",
+      "name": "Clean Up",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Payments"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "date": "={{ $('Clean Up').item.json['date'] }}",
+            "name": "={{ $('Clean Up').item.json['name'] }}",
+            "email": "={{ $('Clean Up').item.json['email'] }}",
+            "product": "={{ $('Clean Up').item.json['product'] }}",
+            "amount": "={{ $('Clean Up').item.json['amount'] }}",
+            "currency": "={{ $('Clean Up').item.json['currency'] }}",
+            "payment_status": "={{ $('Clean Up').item.json['payment_status'] }}",
+            "transaction_id": "={{ $('Clean Up').item.json['transaction_id'] }}",
+            "project": "={{ $('Clean Up').item.json['project'] }}",
+            "contact_id": "={{ $('Clean Up').item.json['contact_id'] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "product",
+              "displayName": "product",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "amount",
+              "displayName": "amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "currency",
+              "displayName": "currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "payment_status",
+              "displayName": "payment_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "transaction_id",
+              "displayName": "transaction_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "project",
+              "displayName": "project",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "contact_id",
+              "displayName": "contact_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "fc4c56dd-eb25-4d14-b592-2687cd8a2b8b",
+      "name": "Add Row to Google Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        480,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "",
+        "text": "=💸 Payment received: {{ $('Clean Up').item.json.amount }} {{ $('Clean Up').item.json.currency }}\nProduct: {{ $('Clean Up').item.json.product }}\nFrom: {{ $('Clean Up').item.json.name }} ({{ $('Clean Up').item.json.email }})\nStatus: {{ $('Clean Up').item.json.payment_status }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "cf9479e6-957f-468c-bd84-1cda1270325a",
+      "name": "Telegram Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        480,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "GHL Webhook": {
+      "main": [
+        [
+          {
+            "node": "Clean Up",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean Up": {
+      "main": [
+        [
+          {
+            "node": "Add Row to Google Sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Telegram Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
