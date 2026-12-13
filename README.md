@@ -11,7 +11,7 @@ Each template comes with an importable `workflow.json` and step-by-step setup in
 | 01 | [New Lead → Google Sheets + Telegram](01-new-lead-sheets-alert/) | Logs every new GHL lead to a Google Sheet and sends an instant Telegram alert |
 | 02 | [Appointment Booked → Google Sheets + Telegram](02-appointment-booked-log/) | Logs every booking (calendar, time, status) and alerts you |
 | 03 | [No-Show → Sheet + Telegram + Next-Day Reminder](03-no-show-follow-up/) | Logs no-shows with a follow-up checkbox and reminds you the next day |
-| 04 | [Form Submitted → AI Summary](04-ai-form-summary/) | AI writes a 2-sentence summary and a priority for each application |
+| 04 | [Form Submitted → AI Summary (free)](04-ai-form-summary/) | Free Google Gemini AI writes a 2-sentence summary and a priority for each application |
 | 05 | [Payment Received → Google Sheets + Telegram](05-payment-log/) | Logs every payment from any GHL payment provider |
 
 All five can write to **one Google Sheet** with a tab per template: **Leads**, **Appointments**, **No-shows**, **Form Summaries** and **Payments**.
@@ -27,7 +27,7 @@ All five can write to **one Google Sheet** with a tab per template: **Leads**, *
 - n8n (Cloud or self-hosted) with a public HTTPS URL
 - A GoHighLevel sub-account
 - Google Sheets and a Telegram bot (setup steps in template 01)
-- Template 04 only: an OpenAI API key
+- Template 04 only: a free Google Gemini API key
 
 ## How the data gets from GHL to n8n
 
