@@ -1,5 +1,5 @@
 {
-  "name": "GHL Form Submitted → AI Summary → Google Sheets + Telegram",
+  "name": "GHL Form Submitted → AI Summary (Gemini, free) → Google Sheets + Telegram",
   "nodes": [
     {
       "parameters": {
@@ -78,32 +78,31 @@
     },
     {
       "parameters": {
+        "resource": "text",
+        "operation": "message",
         "modelId": {
           "__rl": true,
-          "value": "gpt-4o-mini",
-          "mode": "list",
-          "cachedResultName": "GPT-4O-MINI"
+          "mode": "id",
+          "value": "models/gemini-3.5-flash-lite"
         },
         "messages": {
           "values": [
-            {
-              "role": "system",
-              "content": "You summarise form submissions for a small business owner. Reply in exactly this format and nothing else:\nSUMMARY: <2 short sentences: who they are and what they want>\nPRIORITY: <High, Medium or Low, based on how ready they are to buy>"
-            },
             {
               "content": "=Name: {{ $json.name }}\nForm: {{ $json.form }}\nAnswers:\n{{ $json.answers }}"
             }
           ]
         },
+        "simplify": true,
         "options": {
-          "maxTokens": 200,
+          "systemMessage": "You summarise form submissions for a small business owner. Reply in exactly this format and nothing else:\nSUMMARY: <2 short sentences: who they are and what they want>\nPRIORITY: <High, Medium or Low, based on how ready they are to buy>",
+          "maxOutputTokens": 300,
           "temperature": 0.3
         }
       },
       "id": "fa819b48-d359-4b64-be7e-3c9797a78122",
       "name": "AI Summary",
-      "type": "@n8n/n8n-nodes-langchain.openAi",
-      "typeVersion": 1.8,
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
       "position": [
         480,
         0
@@ -117,13 +116,13 @@
               "id": "08a1c243-165a-4f4e-b172-314508b119fe",
               "name": "summary",
               "type": "string",
-              "value": "={{ ($json.message?.content || '').match(/SUMMARY:\\s*([\\s\\S]*?)(?:\\nPRIORITY:|$)/)?.[1]?.trim() || $json.message?.content || '' }}"
+              "value": "={{ ($json.content?.parts?.[0]?.text || $json.text || $json.message?.content || '').match(/SUMMARY:\\s*([\\s\\S]*?)(?:\\n\\s*PRIORITY:|$)/)?.[1]?.trim() || ($json.content?.parts?.[0]?.text || $json.text || $json.message?.content || '') }}"
             },
             {
               "id": "e4211ea5-6266-4cc3-9ddc-23c4c32a44bc",
               "name": "priority",
               "type": "string",
-              "value": "={{ ($json.message?.content || '').match(/PRIORITY:\\s*(\\w+)/)?.[1] || '' }}"
+              "value": "={{ ($json.content?.parts?.[0]?.text || $json.text || $json.message?.content || '').match(/PRIORITY:\\s*(\\w+)/)?.[1] || '' }}"
             }
           ]
         },

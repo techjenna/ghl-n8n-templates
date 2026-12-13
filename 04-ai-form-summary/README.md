@@ -1,8 +1,8 @@
-# 04 · GHL Form Submitted → AI Summary → Google Sheets + Telegram
+# 04 · GHL Form Submitted → AI Summary (free) → Google Sheets + Telegram
 
 When someone submits an application or intake form in GoHighLevel, this workflow:
 
-1. Sends their answers to AI (OpenAI) for a 2-sentence summary and a **High / Medium / Low** priority
+1. Sends their answers to Google Gemini (free tier) for a 2-sentence summary and a **High / Medium / Low** priority
 2. Logs the summary in a **Form Summaries** tab
 3. Sends you the summary on Telegram, so you know who to call first
 
@@ -17,7 +17,7 @@ n8n: GHL Webhook → Clean Up → AI Summary → Split Summary ─┬─► Add 
 ## What you need
 
 - Everything from template 01
-- An **OpenAI API key** with billing turned on (platform.openai.com → API keys). The default model `gpt-4o-mini` costs a fraction of a cent per form.
+- A free **Google Gemini API key**: go to **aistudio.google.com** → **Get API key** → **Create API key**. No card needed. The free tier is far more than a small business's form volume.
 
 ## Setup
 
@@ -33,8 +33,8 @@ Add a tab named exactly **Form Summaries**. Row 1 headers, A1 to H1:
 
 1. **Import from File** → `workflow.json`.
 2. Open **AI Summary**:
-   - **Credential:** create an **OpenAI** credential and paste your API key.
-   - **Model:** leave `gpt-4o-mini` or pick another.
+   - **Credential:** create a **Google Gemini (PaLM) API** credential. Paste your API key; leave the Host as it is.
+   - **Model:** leave `models/gemini-3.5-flash-lite` (fast, free tier). Older models like `gemini-2.5-flash-lite` are not available to new API keys.
    - The instructions (prompt) are already written. You can edit the system message to match your business.
 3. **Add Row to Google Sheet:** credential, sheet URL, tab **Form Summaries**.
 4. **Telegram Alert:** credential and chat ID.
@@ -64,13 +64,15 @@ Add a tab named exactly **Form Summaries**. Row 1 headers, A1 to H1:
 
 ## Troubleshooting
 
-- **AI Summary error 401 / 429:** the API key is wrong, or billing isn't set up on your OpenAI account.
+- **AI Summary error 400 / 403:** the API key is wrong, or was created in a project with the Gemini API turned off. Create a new key in AI Studio.
+- **"Model is no longer available":** Google retired that model. Open **AI Summary** and change the Model ID to the one named in the error.
+- **Error 429:** you hit the free tier's per-minute limit. It resets on its own; the run can be retried from **Executions**.
 - **summary is empty but the AI replied:** the reply didn't follow the `SUMMARY:` / `PRIORITY:` format. Keep those two words in the system message.
-- **Prefer a free model?** Replace **AI Summary** with the **Google Gemini** chat node (free tier available). In **Split Summary**, change `$json.message.content` to the Gemini node's text output field.
+- **Want OpenAI instead?** Replace **AI Summary** with the **OpenAI → Message a Model** node. **Split Summary** already reads its output too.
 
 ## Privacy note
 
-Form answers are sent to OpenAI for summarising. Mention AI processing in your privacy policy, and don't use this on forms that collect sensitive data (health, IDs, payment details).
+Form answers are sent to Google for summarising. On Gemini's free tier, Google may use the content to improve its products. Mention AI processing in your privacy policy, and don't use this on forms that collect sensitive data (health, IDs, payment details).
 
 ## License
 
