@@ -1,5 +1,5 @@
 {
-  "name": "GHL New Lead → Google Sheets + Slack Alert",
+  "name": "GHL New Lead → Google Sheets + Telegram Alert",
   "nodes": [
     {
       "parameters": {
@@ -7,7 +7,7 @@
         "path": "ghl-new-lead",
         "options": {}
       },
-      "id": "2bebfeef-6ca3-4bde-ad81-7193181435c4",
+      "id": "ad8175e6-d54e-423e-ba9c-3bff0885178a",
       "name": "GHL Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
@@ -15,60 +15,78 @@
         0,
         0
       ],
-      "webhookId": "a3ee2ca2-2c9f-43fa-b914-19d11484ae3b"
+      "webhookId": "ee3dd5db-4dd9-4659-b577-9c3a4280a99f"
     },
     {
       "parameters": {
         "assignments": {
           "assignments": [
             {
-              "id": "d2375e40-eed4-4144-8066-9fb69a6c878c",
+              "id": "524adf49-615f-4019-a886-ff11b13baea3",
               "name": "date",
               "type": "string",
               "value": "={{ $now.toFormat('yyyy-LL-dd HH:mm') }}"
             },
             {
-              "id": "7e501042-1451-48dc-bed6-f634e382a0b7",
+              "id": "4a37d002-27d4-402b-946d-851953e554d8",
               "name": "name",
               "type": "string",
-              "value": "={{ $json.body.full_name || [$json.body.first_name, $json.body.last_name].filter(Boolean).join(' ') }}"
+              "value": "={{ $json.body.customData?.['name'] || $json.body.full_name || [$json.body.first_name, $json.body.last_name].filter(Boolean).join(' ') || '' }}"
             },
             {
-              "id": "8fed4a66-13cd-4bea-9404-f7609bed3f57",
+              "id": "e576f2bf-088e-46ab-b352-0d1e8c9ebbd5",
               "name": "email",
               "type": "string",
-              "value": "={{ $json.body.email || '' }}"
+              "value": "={{ $json.body.customData?.['email'] || $json.body['email'] || '' }}"
             },
             {
-              "id": "a1ada81f-707e-49a6-93fb-427a0c5c07f0",
+              "id": "3774d6c1-6e02-4e2e-b2c0-7d24ea51f54d",
               "name": "phone",
               "type": "string",
-              "value": "={{ $json.body.phone || '' }}"
+              "value": "={{ $json.body.customData?.['phone'] || $json.body['phone'] || '' }}"
             },
             {
-              "id": "06d22eda-00d0-46f3-bc56-cd0d73e21e15",
+              "id": "720b866c-107d-49df-ba88-534eb4ac64d9",
               "name": "source",
               "type": "string",
-              "value": "={{ $json.body.contact_source || $json.body.source || '' }}"
+              "value": "={{ $json.body.customData?.['source'] || $json.body.customData?.['contact_source'] || $json.body['source'] || $json.body['contact_source'] || '' }}"
             },
             {
-              "id": "d9417424-c6f0-43c7-b0e9-d7284d1a4c73",
+              "id": "0b8a8e2c-566f-4a17-b33c-2d995264181d",
               "name": "tags",
               "type": "string",
               "value": "={{ Array.isArray($json.body.tags) ? $json.body.tags.join(', ') : ($json.body.tags || '') }}"
             },
             {
-              "id": "39377704-44ba-41f8-b3c1-e66619a32807",
+              "id": "27c588d4-787a-40f7-b126-20b9328b86e9",
+              "name": "project",
+              "type": "string",
+              "value": "={{ $json.body.customData?.['project'] || $json.body['project'] || '' }}"
+            },
+            {
+              "id": "29a55d5b-4f80-4509-932d-7cdff0c0b7e4",
+              "name": "type",
+              "type": "string",
+              "value": "={{ $json.body.customData?.['type'] || $json.body['type'] || '' }}"
+            },
+            {
+              "id": "d47fab59-4887-4f38-9c4b-b996a954fd77",
+              "name": "asset_name",
+              "type": "string",
+              "value": "={{ $json.body.customData?.['asset_name'] || $json.body.customData?.['asset name'] || $json.body['asset_name'] || $json.body['asset name'] || '' }}"
+            },
+            {
+              "id": "57f2da93-c780-4d3b-987a-bf2f6cf33bd2",
               "name": "contact_id",
               "type": "string",
-              "value": "={{ $json.body.contact_id || '' }}"
+              "value": "={{ $json.body.customData?.['contact_id'] || $json.body['contact_id'] || '' }}"
             }
           ]
         },
         "options": {}
       },
-      "id": "7b8ad758-43c1-490d-a4ff-13a1c6a6aaf4",
-      "name": "Clean Up Lead",
+      "id": "fd52192c-15cf-4296-b419-82c32985307a",
+      "name": "Clean Up",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
@@ -90,14 +108,118 @@
           "value": "Leads"
         },
         "columns": {
-          "mappingMode": "autoMapInputData",
-          "value": {},
+          "mappingMode": "defineBelow",
+          "value": {
+            "date": "={{ $('Clean Up').item.json['date'] }}",
+            "name": "={{ $('Clean Up').item.json['name'] }}",
+            "email": "={{ $('Clean Up').item.json['email'] }}",
+            "phone": "={{ $('Clean Up').item.json['phone'] }}",
+            "source": "={{ $('Clean Up').item.json['source'] }}",
+            "tags": "={{ $('Clean Up').item.json['tags'] }}",
+            "project": "={{ $('Clean Up').item.json['project'] }}",
+            "type": "={{ $('Clean Up').item.json['type'] }}",
+            "asset_name": "={{ $('Clean Up').item.json['asset_name'] }}",
+            "contact_id": "={{ $('Clean Up').item.json['contact_id'] }}"
+          },
           "matchingColumns": [],
-          "schema": []
+          "schema": [
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tags",
+              "displayName": "tags",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "project",
+              "displayName": "project",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "type",
+              "displayName": "type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "asset_name",
+              "displayName": "asset_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "contact_id",
+              "displayName": "contact_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
         },
-        "options": {}
+        "options": {
+          "cellFormat": "RAW"
+        }
       },
-      "id": "ae570e1c-940b-48ff-8459-33606ea5da79",
+      "id": "c1bcd408-41d7-4eff-a055-b7c25e99ebd1",
       "name": "Add Row to Google Sheet",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
@@ -108,19 +230,16 @@
     },
     {
       "parameters": {
-        "select": "channel",
-        "channelId": {
-          "__rl": true,
-          "mode": "name",
-          "value": "#leads"
-        },
-        "text": "=:bell: New lead: *{{ $('Clean Up Lead').item.json.name }}*\nEmail: {{ $('Clean Up Lead').item.json.email }}\nPhone: {{ $('Clean Up Lead').item.json.phone }}\nSource: {{ $('Clean Up Lead').item.json.source }}",
-        "otherOptions": {}
+        "chatId": "",
+        "text": "=🔔 New lead: {{ $('Clean Up').item.json.name }}\nEmail: {{ $('Clean Up').item.json.email }}\nPhone: {{ $('Clean Up').item.json.phone }}\nProject: {{ $('Clean Up').item.json.project }} ({{ $('Clean Up').item.json.type }})\nAsset: {{ $('Clean Up').item.json.asset_name }}\nSource: {{ $('Clean Up').item.json.source }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
       },
-      "id": "62597d1b-ca0b-4d8f-b68b-06258621bfe0",
-      "name": "Slack Alert",
-      "type": "n8n-nodes-base.slack",
-      "typeVersion": 2.2,
+      "id": "c8f569a9-ce2e-412a-8e8b-a7439d813f70",
+      "name": "Telegram Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
       "position": [
         480,
         100
@@ -132,14 +251,14 @@
       "main": [
         [
           {
-            "node": "Clean Up Lead",
+            "node": "Clean Up",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Clean Up Lead": {
+    "Clean Up": {
       "main": [
         [
           {
@@ -148,7 +267,7 @@
             "index": 0
           },
           {
-            "node": "Slack Alert",
+            "node": "Telegram Alert",
             "type": "main",
             "index": 0
           }
