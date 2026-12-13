@@ -8,9 +8,13 @@ Each template comes with an importable `workflow.json` and step-by-step setup in
 
 | # | Template | What it does |
 |---|---|---|
-| 01 | [New Lead → Google Sheets + Slack Alert](01-new-lead-sheets-alert/) | Logs every new GHL lead to a Google Sheet and sends an instant Slack alert |
+| 01 | [New Lead → Google Sheets + Telegram](01-new-lead-sheets-alert/) | Logs every new GHL lead to a Google Sheet and sends an instant Telegram alert |
+| 02 | [Appointment Booked → Google Sheets + Telegram](02-appointment-booked-log/) | Logs every booking (calendar, time, status) and alerts you |
+| 03 | [No-Show → Sheet + Telegram + Next-Day Reminder](03-no-show-follow-up/) | Logs no-shows with a follow-up checkbox and reminds you the next day |
+| 04 | [Form Submitted → AI Summary](04-ai-form-summary/) | AI writes a 2-sentence summary and a priority for each application |
+| 05 | [Payment Received → Google Sheets + Telegram](05-payment-log/) | Logs every payment from any GHL payment provider |
 
-More on the way: booked appointment → calendar + team alert, no-show follow-up tasks, AI form summaries, and payment logs.
+All five can write to **one Google Sheet** with a tab per template: **Leads**, **Appointments**, **No-shows**, **Form Summaries** and **Payments**.
 
 ## How to use a template
 
@@ -22,6 +26,12 @@ More on the way: booked appointment → calendar + team alert, no-show follow-up
 
 - n8n (Cloud or self-hosted) with a public HTTPS URL
 - A GoHighLevel sub-account
+- Google Sheets and a Telegram bot (setup steps in template 01)
+- Template 04 only: an OpenAI API key
+
+## How the data gets from GHL to n8n
+
+Every template uses GHL's built-in **Webhook** workflow action, so no API key or paid connector is needed. Where GHL's raw data is nested (appointments, payments), the template asks you to send the fields as **Custom Data** in the Webhook action. That way the workflow gets the same field names in every account.
 
 ## Contributing
 
