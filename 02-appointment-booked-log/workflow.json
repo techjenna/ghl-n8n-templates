@@ -1,0 +1,298 @@
+{
+  "name": "GHL Appointment Booked → Google Sheets + Telegram Alert",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ghl-appointment-booked",
+        "options": {}
+      },
+      "id": "b4be327f-4447-46f7-892c-b9b0a204514b",
+      "name": "GHL Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "a3490773-ce42-4c3b-8ef5-6a0f2bd62e9d"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "aeabff2b-1164-444d-b40e-cb35ff87d6af",
+              "name": "logged_at",
+              "type": "string",
+              "value": "={{ $now.toFormat('yyyy-LL-dd HH:mm') }}"
+            },
+            {
+              "id": "b07001cc-c326-4043-975f-330fddd2f8be",
+              "name": "name",
+              "type": "string",
+              "value": "={{ $json.body.customData?.['name'] || $json.body.full_name || [$json.body.first_name, $json.body.last_name].filter(Boolean).join(' ') || '' }}"
+            },
+            {
+              "id": "cf596976-89e0-4568-bf4f-076ffdcb60ea",
+              "name": "email",
+              "type": "string",
+              "value": "={{ $json.body.customData?.['email'] || $json.body['email'] || '' }}"
+            },
+            {
+              "id": "4301afac-dc8b-42dd-a24a-3934eed14143",
+              "name": "phone",
+              "type": "string",
+              "value": "={{ $json.body.customData?.['phone'] || $json.body['phone'] || '' }}"
+            },
+            {
+              "id": "92147106-3da5-4fad-994c-988c912aca64",
+              "name": "calendar",
+              "type": "string",
+              "value": "={{ $json.body.customData?.['calendar'] || $json.body['calendar'] || '' }}"
+            },
+            {
+              "id": "34a5847f-0f26-48fb-8e59-056b7ddfe3bb",
+              "name": "appointment_title",
+              "type": "string",
+              "value": "={{ $json.body.customData?.['appointment_title'] || $json.body['appointment_title'] || '' }}"
+            },
+            {
+              "id": "f5cb4f36-6ba8-451a-a849-1a6e9571bc70",
+              "name": "start_time",
+              "type": "string",
+              "value": "={{ $json.body.customData?.['start_time'] || $json.body['start_time'] || '' }}"
+            },
+            {
+              "id": "b8df39cb-dc22-47c7-86ca-8b19e457a64f",
+              "name": "timezone",
+              "type": "string",
+              "value": "={{ $json.body.customData?.['timezone'] || $json.body['timezone'] || '' }}"
+            },
+            {
+              "id": "057976b7-0d2d-4791-80ad-dea0c916b91e",
+              "name": "status",
+              "type": "string",
+              "value": "={{ $json.body.customData?.['status'] || $json.body['status'] || '' }}"
+            },
+            {
+              "id": "0b26ec75-e838-4f4d-ba32-a99038e5ff72",
+              "name": "project",
+              "type": "string",
+              "value": "={{ $json.body.customData?.['project'] || $json.body['project'] || '' }}"
+            },
+            {
+              "id": "2bc1cb06-269e-4975-8a2c-e8a875160c12",
+              "name": "contact_id",
+              "type": "string",
+              "value": "={{ $json.body.customData?.['contact_id'] || $json.body['contact_id'] || '' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e727a079-83f1-4114-926e-589d4a5ff8f8",
+      "name": "Clean Up",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Appointments"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "logged_at": "={{ $('Clean Up').item.json['logged_at'] }}",
+            "name": "={{ $('Clean Up').item.json['name'] }}",
+            "email": "={{ $('Clean Up').item.json['email'] }}",
+            "phone": "={{ $('Clean Up').item.json['phone'] }}",
+            "calendar": "={{ $('Clean Up').item.json['calendar'] }}",
+            "appointment_title": "={{ $('Clean Up').item.json['appointment_title'] }}",
+            "start_time": "={{ $('Clean Up').item.json['start_time'] }}",
+            "timezone": "={{ $('Clean Up').item.json['timezone'] }}",
+            "status": "={{ $('Clean Up').item.json['status'] }}",
+            "project": "={{ $('Clean Up').item.json['project'] }}",
+            "contact_id": "={{ $('Clean Up').item.json['contact_id'] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "logged_at",
+              "displayName": "logged_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "calendar",
+              "displayName": "calendar",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "appointment_title",
+              "displayName": "appointment_title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "start_time",
+              "displayName": "start_time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "timezone",
+              "displayName": "timezone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "project",
+              "displayName": "project",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "contact_id",
+              "displayName": "contact_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "eafa4d7a-1290-488c-8cad-b68197dbca0b",
+      "name": "Add Row to Google Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        480,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "",
+        "text": "=📅 New booking: {{ $('Clean Up').item.json.name }}\nCalendar: {{ $('Clean Up').item.json.calendar }}\nWhen: {{ $('Clean Up').item.json.start_time }} ({{ $('Clean Up').item.json.timezone }})\nStatus: {{ $('Clean Up').item.json.status }}\nEmail: {{ $('Clean Up').item.json.email }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "e51ddfe2-9c45-4506-b7f8-d08d3dae3316",
+      "name": "Telegram Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        480,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "GHL Webhook": {
+      "main": [
+        [
+          {
+            "node": "Clean Up",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean Up": {
+      "main": [
+        [
+          {
+            "node": "Add Row to Google Sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Telegram Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
